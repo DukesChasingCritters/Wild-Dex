@@ -79,6 +79,7 @@ async function importCsv(file) {
   state.rows = summaryToRows(summary);
   state.pendingLeaderboardAdd = true;
   saveState();
+  await submitScore(state.login, computeUserXP());
   setMessage("Imported " + counted + " identified observations from the CSV, " + state.rows.length + " taxa logged.");
   render();
 }

@@ -110,6 +110,7 @@ async function syncFromApi() {
     state.rows = summaryToRows(summary);
     state.pendingLeaderboardAdd = true;
     saveState();
+    await submitScore(state.login, computeUserXP());
     setMessage("Done: " + fetched + " observations, " + state.rows.length +
       " taxa logged (including ones identified above species level).");
   } catch (e) {

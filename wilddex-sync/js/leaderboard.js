@@ -1,25 +1,33 @@
-/* Leaderboard: ranks synced users by XP, stored in localStorage. */
+/* Leaderboard: Supabase-backed, unique usernames across devices. */
 
-const LEADERBOARD_KEY = "wilddex-leaderboard";
+const SUPABASE_URL = "https://nqihyfrqzwawlormdryc.supabase.co";
+const SUPABASE_KEY = "sb_publishable__tBVzInBgsJPbs3zBWVgGg_yf7g0-b7";
+const supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
-function getLeaderboard() {
-    try {
-        const saved = localStorage.getItem(LEADERBOARD_KEY);
-        if (saved) return JSON.parse(saved);
-    } catch (e) { /* ignore */ }
-    return [];
+async function fetchLeaderboard() {
+    const { data, error } = await supabase
+        .from("leaderboard")
+        .select("username, xp")
+        .order("xp", { ascending: false })
+        .limit(10);
+    if (error) { console.error("Fetch failed:", error); return []; }
+    return data || [];
 }
 
-function saveLeaderboard(board) {
-    try { localStorage.setItem(LEADERBOARD_KEY, JSON.stringify(board)); } catch (e) { /* ignore */ }
+async function submitScore(username, xp) {
+    const { error } = await supabase
+        .from("leaderboard")
+        .upsert(
+            { username, xp, updated_at: new Date().toISOString() },
+            { onConflict: "username" }
+        );
+    if (error) console.error("Submit failed:", error);
 }
 
-/* Compute the synced user's XP from their dex finds. */
 function computeUserXP() {
     let xp = 0;
     const byName = {};
     state.rows.forEach((r) => { byName[r[0]] = r; });
-
     DEX.forEach((s) => {
         const row = byName[s.sci];
         if (!row) return;
@@ -28,32 +36,12 @@ function computeUserXP() {
         const mult = grade === "v" ? 2 : grade === "p" ? 1 : 0.5;
         xp += Math.max(1, Math.round(base * mult));
     });
-
     xp += Math.min(200, Math.floor(state.obsCount / 10));
     return xp;
 }
 
-/* Only add/update the current user when a sync or import just happened. */
-function refreshLeaderboard() {
-    const board = getLeaderboard();
-    const username = state.login || "You";
-
-    if (state.pendingLeaderboardAdd) {
-        const userXP = computeUserXP();
-        const existing = board.find((e) => e.name === username);
-        if (existing) existing.xp = userXP;
-        else board.push({ name: username, xp: userXP });
-        board.sort((a, b) => b.xp - a.xp);
-        saveLeaderboard(board.slice(0, 10));
-        state.pendingLeaderboardAdd = false;
-        return board.slice(0, 10);
-    }
-
-    return board.slice(0, 10);
-}
-
-function renderLeaderboard() {
-    const board = refreshLeaderboard();
+async function renderLeaderboard() {
+    const board = await fetchLeaderboard();
     const user = state.login || "You";
 
     let html = `<div class="leaderboard-card">
@@ -64,11 +52,11 @@ function renderLeaderboard() {
     } else {
         board.forEach((entry, i) => {
             const medal = i === 0 ? "🥇" : i === 1 ? "🥈" : i === 2 ? "🥉" : "";
-            const highlightClass = entry.name === user ? " leaderboard-highlight" : "";
+            const highlightClass = entry.username === user ? " leaderboard-highlight" : "";
             html += `<div class="leaderboard-row">
         <span class="leaderboard-rank">${i + 1}</span>
         <span class="leaderboard-entry${highlightClass}">
-          <span class="leaderboard-name">${esc(entry.name)} ${medal}</span>
+          <span class="leaderboard-name">${esc(entry.username)} ${medal}</span>
           <span class="leaderboard-xp">${entry.xp} XP</span>
         </span>
       </div>`;
