@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>WildDex Sync</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+
+<body>
+  <main class="wrap">
+    <!-- AI bottom-left button -->
+    <button class="ai-badge" id="ai-toggle" title="AI usage statement">AI</button>
+    <div class="ai-panel" id="ai-panel">
+      <h3>AI Usage Statement</h3>
+      <p>This work was created with the help of artificial intelligence.</p>
+      <p style="margin-top:10px; font-size:12px;">— WildDex Sync</p>
+    </div>
+
+    <header>
+      <h1>WildDex Sync</h1>
+      <p class="sub">
+        Pulls every observation from your iNaturalist account, logs every species,
+        and makes a file for the shared WildDex page.
+      </p>
+    </header>
+
+    <section class="card" id="sync-panel">
+      <div class="row">
+        <label class="sub">Profile link or username<br>
+          <input id="user-input" placeholder="https://www.inaturalist.org/people/yourname">
+        </label>
+        <label class="sub">Place ID for Harrisonburg<br>
+          <input id="place-input" class="narrow">
+        </label>
+        <button id="sync-btn" class="on">Sync all observations</button>
+        <button id="save-btn">Download sync file</button>
+      </div>
+
+      <div class="row top-gap">
+        <label class="sub">If the sync fails, import an iNaturalist CSV export instead:
+          <input type="file" id="csv-input" accept=".csv" class="auto">
+        </label>
+      </div>
+
+      <p id="message" class="sub top-gap"></p>
+      <p id="summary" class="sub"></p>
+    </section>
+
+    <nav class="row tabs" id="tabs"></nav>
+    <section id="view"></section>
+  </main>
+
+  <script src="js/dex.js"></script>
+  <script src="js/util.js"></script>
+  <script src="js/state.js"></script>
+  <script src="js/inat-api.js"></script>
+  <script src="js/csv-import.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/ai.js"></script>
+  <script src="js/leaderboard.js"></script>
+  <script src="js/main.js"></script>
+</body>
+
+</html>
