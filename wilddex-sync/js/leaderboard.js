@@ -2,10 +2,10 @@
 
 const SUPABASE_URL = "https://nqihyfrqzwawlormdryc.supabase.co";
 const SUPABASE_KEY = "sb_publishable__tBVzInBgsJPbs3zBWVgGg_yf7g0-b7";
-const supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+const sbClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
 async function fetchLeaderboard() {
-    const { data, error } = await supabase
+    const { data, error } = await sbClient
         .from("leaderboard")
         .select("username, xp")
         .order("xp", { ascending: false })
@@ -15,7 +15,7 @@ async function fetchLeaderboard() {
 }
 
 async function submitScore(username, xp) {
-    const { error } = await supabase
+    const { error } = await sbClient
         .from("leaderboard")
         .upsert(
             { username, xp, updated_at: new Date().toISOString() },
